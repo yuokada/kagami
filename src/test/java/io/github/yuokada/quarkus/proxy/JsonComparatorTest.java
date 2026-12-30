@@ -1,16 +1,16 @@
 package io.github.yuokada.quarkus.proxy;
 
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.json.JsonMapper;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import io.github.yuokada.quarkus.proxy.model.ComparisonResult;
 import io.github.yuokada.quarkus.proxy.model.UpstreamResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 class JsonComparatorTest {
 
@@ -41,10 +41,8 @@ class JsonComparatorTest {
     @Test
     void compareDetectsArrayOrderDifference() {
         ProxyConfig.Compare compareConfig = new TestCompareConfig(true, true, false, List.of());
-        ComparisonResult result = comparator.compare(
-                response("{\"items\":[1,2,3]}"),
-                response("{\"items\":[3,2,1]}"),
-                compareConfig);
+        ComparisonResult result =
+                comparator.compare(response("{\"items\":[1,2,3]}"), response("{\"items\":[3,2,1]}"), compareConfig);
 
         assertEquals(ComparisonResult.Result.DIFF, result.result());
         assertTrue(result.diffEntries().size() >= 1);
@@ -53,10 +51,7 @@ class JsonComparatorTest {
     @Test
     void compareTreatsNullAndMissingAsEqualWhenConfigured() {
         ProxyConfig.Compare compareConfig = new TestCompareConfig(true, true, true, List.of());
-        ComparisonResult result = comparator.compare(
-                response("{\"value\":null}"),
-                response("{}"),
-                compareConfig);
+        ComparisonResult result = comparator.compare(response("{\"value\":null}"), response("{}"), compareConfig);
 
         assertEquals(ComparisonResult.Result.SAME, result.result());
     }
@@ -64,10 +59,8 @@ class JsonComparatorTest {
     @Test
     void compareTreatsArrayOrderInsensitiveWhenConfigured() {
         ProxyConfig.Compare compareConfig = new TestCompareConfig(true, false, false, List.of());
-        ComparisonResult result = comparator.compare(
-                response("{\"items\":[1,2,3]}"),
-                response("{\"items\":[3,2,1]}"),
-                compareConfig);
+        ComparisonResult result =
+                comparator.compare(response("{\"items\":[1,2,3]}"), response("{\"items\":[3,2,1]}"), compareConfig);
 
         assertEquals(ComparisonResult.Result.SAME, result.result());
     }
@@ -86,10 +79,8 @@ class JsonComparatorTest {
     @Test
     void compareSkipsWhenDisabled() {
         ProxyConfig.Compare compareConfig = new TestCompareConfig(false, true, false, List.of());
-        ComparisonResult result = comparator.compare(
-                response("{\"value\":1}"),
-                response("{\"value\":2}"),
-                compareConfig);
+        ComparisonResult result =
+                comparator.compare(response("{\"value\":1}"), response("{\"value\":2}"), compareConfig);
 
         assertEquals(ComparisonResult.Result.SAME, result.result());
     }
@@ -104,8 +95,6 @@ class JsonComparatorTest {
     }
 
     private record TestCompareConfig(
-            boolean enabled,
-            boolean arrayOrderSensitive,
-            boolean nullVsMissingEqual,
-            List<String> ignorePaths) implements ProxyConfig.Compare {}
+            boolean enabled, boolean arrayOrderSensitive, boolean nullVsMissingEqual, List<String> ignorePaths)
+            implements ProxyConfig.Compare {}
 }

@@ -16,7 +16,6 @@ public class StartupReporter {
     void onStart(@Observes StartupEvent event) {
         LOGGER.infof(
                 "Shadow Proxy upstreams: master=%s shadow=%s",
-                proxyConfig.upstream().master(),
-                proxyConfig.upstream().shadow());
+                proxyConfig.upstream().master(), proxyConfig.upstream().shadow());
     }
 }

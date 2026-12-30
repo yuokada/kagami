@@ -17,15 +17,11 @@ final class HttpHeaderSanitizer {
             "trailer",
             "transfer-encoding",
             "upgrade");
-    private static final Set<String> RESTRICTED_REQUEST_HEADERS = Set.of(
-            "content-length",
-            "expect",
-            "host");
+    private static final Set<String> RESTRICTED_REQUEST_HEADERS = Set.of("content-length", "expect", "host");
 
     private HttpHeaderSanitizer() {}
 
-    static Map<String, List<String>> sanitizeRequest(
-            Map<String, List<String>> headers, String requestIdHeader) {
+    static Map<String, List<String>> sanitizeRequest(Map<String, List<String>> headers, String requestIdHeader) {
         Set<String> excluded = excludedHeaders(headers);
         excluded.addAll(RESTRICTED_REQUEST_HEADERS);
         excluded.add(requestIdHeader.toLowerCase(Locale.ROOT));

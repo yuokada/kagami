@@ -1,8 +1,7 @@
 package io.github.yuokada.quarkus.proxy;
 
-import tools.jackson.databind.ObjectMapper;
-import io.github.yuokada.quarkus.proxy.model.DiffEntry;
 import io.github.yuokada.quarkus.proxy.model.ComparisonResult;
+import io.github.yuokada.quarkus.proxy.model.DiffEntry;
 import io.github.yuokada.quarkus.proxy.model.UpstreamResponse;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -11,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import org.jboss.logging.Logger;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @ApplicationScoped
 public class DiffReporter {

@@ -1,8 +1,8 @@
 package io.github.yuokada.quarkus.proxy;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 
 class RequestIdGeneratorTest {
     private static final String ENCODING = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";

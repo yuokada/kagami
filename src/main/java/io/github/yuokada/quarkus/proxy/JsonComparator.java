@@ -1,8 +1,5 @@
 package io.github.yuokada.quarkus.proxy;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.MissingNode;
 import com.jayway.jsonpath.Configuration;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
@@ -19,6 +16,9 @@ import java.util.List;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.MissingNode;
 
 @ApplicationScoped
 @SuppressWarnings("deprecation")
@@ -32,7 +32,8 @@ public class JsonComparator {
     @Inject
     JsonNormalizer jsonNormalizer;
 
-    public ComparisonResult compare(UpstreamResponse master, UpstreamResponse shadow, ProxyConfig.Compare compareConfig) {
+    public ComparisonResult compare(
+            UpstreamResponse master, UpstreamResponse shadow, ProxyConfig.Compare compareConfig) {
         if (!compareConfig.enabled()) {
             return new ComparisonResult(ComparisonResult.Result.SAME, List.of(), null);
         }
@@ -47,8 +48,10 @@ public class JsonComparator {
             return new ComparisonResult(ComparisonResult.Result.SAME, List.of(), null);
         }
         if (masterEmpty || shadowEmpty) {
-            return new ComparisonResult(ComparisonResult.Result.DIFF,
-                    List.of(new DiffEntry("$", masterEmpty ? null : "(body)", shadowEmpty ? null : "(body)")), null);
+            return new ComparisonResult(
+                    ComparisonResult.Result.DIFF,
+                    List.of(new DiffEntry("$", masterEmpty ? null : "(body)", shadowEmpty ? null : "(body)")),
+                    null);
         }
 
         try {
@@ -79,7 +82,8 @@ public class JsonComparator {
             return node;
         }
         Object document = objectMapper.convertValue(node, Object.class);
-        Configuration configuration = Configuration.builder().options(Option.SUPPRESS_EXCEPTIONS).build();
+        Configuration configuration =
+                Configuration.builder().options(Option.SUPPRESS_EXCEPTIONS).build();
         DocumentContext context = JsonPath.using(configuration).parse(document);
         for (String path : compareConfig.ignorePaths()) {
             context.delete(compiledPath(path));
@@ -96,11 +100,7 @@ public class JsonComparator {
     }
 
     private void compareNodes(
-            JsonNode master,
-            JsonNode shadow,
-            String path,
-            ProxyConfig.Compare compareConfig,
-            List<DiffEntry> diffs) {
+            JsonNode master, JsonNode shadow, String path, ProxyConfig.Compare compareConfig, List<DiffEntry> diffs) {
         if (master == null || master instanceof MissingNode) {
             handleMissing(master, shadow, path, compareConfig, diffs);
             return;
@@ -126,11 +126,7 @@ public class JsonComparator {
     }
 
     private void compareObjects(
-            JsonNode master,
-            JsonNode shadow,
-            String path,
-            ProxyConfig.Compare compareConfig,
-            List<DiffEntry> diffs) {
+            JsonNode master, JsonNode shadow, String path, ProxyConfig.Compare compareConfig, List<DiffEntry> diffs) {
         TreeMap<String, JsonNode> masterFields = sortedFields(master);
         TreeMap<String, JsonNode> shadowFields = sortedFields(shadow);
         TreeMap<String, JsonNode> merged = new TreeMap<>(masterFields);
@@ -143,11 +139,7 @@ public class JsonComparator {
     }
 
     private void compareArrays(
-            JsonNode master,
-            JsonNode shadow,
-            String path,
-            ProxyConfig.Compare compareConfig,
-            List<DiffEntry> diffs) {
+            JsonNode master, JsonNode shadow, String path, ProxyConfig.Compare compareConfig, List<DiffEntry> diffs) {
         if (!compareConfig.arrayOrderSensitive()) {
             List<String> masterCanonical = toCanonicalElements(master);
             List<String> shadowCanonical = toCanonicalElements(shadow);

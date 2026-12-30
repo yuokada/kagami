@@ -7,17 +7,17 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpTimeoutException;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.TimeoutException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.zip.GZIPInputStream;
 
 @ApplicationScoped
@@ -32,11 +32,7 @@ public class UpstreamClient {
     }
 
     public CompletableFuture<UpstreamResponse> send(
-            URI uri,
-            String method,
-            Map<String, List<String>> headers,
-            byte[] body,
-            Duration timeout) {
+            URI uri, String method, Map<String, List<String>> headers, byte[] body, Duration timeout) {
         HttpRequest.Builder builder = HttpRequest.newBuilder().uri(uri).timeout(timeout);
         headers.forEach((key, values) -> values.forEach(value -> builder.header(key, value)));
         if (body != null && body.length > 0 && !method.equalsIgnoreCase("GET") && !method.equalsIgnoreCase("HEAD")) {
@@ -46,7 +42,8 @@ public class UpstreamClient {
         }
 
         long start = System.nanoTime();
-        return httpClient.sendAsync(builder.build(), HttpResponse.BodyHandlers.ofByteArray())
+        return httpClient
+                .sendAsync(builder.build(), HttpResponse.BodyHandlers.ofByteArray())
                 .orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS)
                 .handle((response, throwable) -> {
                     long latencyMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
@@ -72,17 +69,11 @@ public class UpstreamClient {
     static UpstreamResponse failureResponse(Throwable throwable, long latencyMs) {
         Throwable cause = unwrap(throwable);
         boolean timedOut = cause instanceof HttpTimeoutException || cause instanceof TimeoutException;
-        String message = cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName();
+        String message = cause.getMessage() != null
+                ? cause.getMessage()
+                : cause.getClass().getSimpleName();
         return new UpstreamResponse(
-                0,
-                Map.of(),
-                new byte[0],
-                new byte[0],
-                latencyMs,
-                timedOut,
-                false,
-                !timedOut,
-                message);
+                0, Map.of(), new byte[0], new byte[0], latencyMs, timedOut, false, !timedOut, message);
     }
 
     private static Throwable unwrap(Throwable throwable) {

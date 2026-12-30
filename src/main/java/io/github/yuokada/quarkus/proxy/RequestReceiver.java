@@ -11,6 +11,7 @@ import java.util.Map;
 @ApplicationScoped
 public class RequestReceiver {
     private static final String CLIENT_REQUEST_HEADER = "X-Client-Request-Id";
+
     @Inject
     ProxyConfig proxyConfig;
 
@@ -22,8 +23,8 @@ public class RequestReceiver {
         String requestIdHeader = proxyConfig.requestId().header();
         String clientRequestId = headers.getHeaderString(requestIdHeader);
 
-        Map<String, List<String>> outgoingHeaders = new HashMap<>(
-                HttpHeaderSanitizer.sanitizeRequest(headers.getRequestHeaders(), requestIdHeader));
+        Map<String, List<String>> outgoingHeaders =
+                new HashMap<>(HttpHeaderSanitizer.sanitizeRequest(headers.getRequestHeaders(), requestIdHeader));
         outgoingHeaders.put(requestIdHeader, List.of(requestId));
         if (clientRequestId != null && !clientRequestId.isBlank()) {
             outgoingHeaders.put(CLIENT_REQUEST_HEADER, List.of(clientRequestId));

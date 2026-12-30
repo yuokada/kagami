@@ -137,8 +137,7 @@ public class ProxyUpstreamTestResource implements QuarkusTestResourceLifecycleMa
                 return;
             }
             if (path.contains("/large")) {
-                byte[] large = ("{\"message\":\"" + "x".repeat(64) + "\"}")
-                        .getBytes(StandardCharsets.UTF_8);
+                byte[] large = ("{\"message\":\"" + "x".repeat(64) + "\"}").getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().add("Content-Type", "application/json");
                 exchange.sendResponseHeaders(200, large.length);
                 try (OutputStream outputStream = exchange.getResponseBody()) {

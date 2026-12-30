@@ -3,7 +3,6 @@ package io.github.yuokada.quarkus.proxy;
 import io.github.yuokada.quarkus.proxy.logging.LoggingContext;
 import io.github.yuokada.quarkus.proxy.logging.LoggingKeys;
 import io.github.yuokada.quarkus.proxy.model.ComparisonResult;
-import io.github.yuokada.quarkus.proxy.model.DiffEntry;
 import io.github.yuokada.quarkus.proxy.model.UpstreamPair;
 import io.github.yuokada.quarkus.proxy.model.UpstreamResponse;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -21,7 +20,6 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
-import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import java.net.URI;
@@ -71,22 +69,26 @@ public class ProxyResource {
     }
 
     @DELETE
-    public Response delete(@PathParam("path") String path, @Context UriInfo uriInfo, @Context HttpHeaders headers, byte[] body) {
+    public Response delete(
+            @PathParam("path") String path, @Context UriInfo uriInfo, @Context HttpHeaders headers, byte[] body) {
         return handle("DELETE", path, uriInfo, headers, body);
     }
 
     @POST
-    public Response post(@PathParam("path") String path, @Context UriInfo uriInfo, @Context HttpHeaders headers, byte[] body) {
+    public Response post(
+            @PathParam("path") String path, @Context UriInfo uriInfo, @Context HttpHeaders headers, byte[] body) {
         return handle("POST", path, uriInfo, headers, body);
     }
 
     @PUT
-    public Response put(@PathParam("path") String path, @Context UriInfo uriInfo, @Context HttpHeaders headers, byte[] body) {
+    public Response put(
+            @PathParam("path") String path, @Context UriInfo uriInfo, @Context HttpHeaders headers, byte[] body) {
         return handle("PUT", path, uriInfo, headers, body);
     }
 
     @PATCH
-    public Response patch(@PathParam("path") String path, @Context UriInfo uriInfo, @Context HttpHeaders headers, byte[] body) {
+    public Response patch(
+            @PathParam("path") String path, @Context UriInfo uriInfo, @Context HttpHeaders headers, byte[] body) {
         return handle("PATCH", path, uriInfo, headers, body);
     }
 

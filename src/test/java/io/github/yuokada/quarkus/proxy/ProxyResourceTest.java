@@ -1,5 +1,10 @@
 package io.github.yuokada.quarkus.proxy;
 
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import io.quarkus.test.common.QuarkusTestResource;
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
@@ -8,11 +13,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.notNullValue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
 @TestProfile(TimeoutTestProfile.class)
@@ -26,12 +26,7 @@ class ProxyResourceTest {
 
     @Test
     void proxyReturnsMasterResponse() {
-        RestAssured.given()
-                .when()
-                .get("/proxy-check")
-                .then()
-                .statusCode(200)
-                .body(equalTo("{\"message\":\"master\"}"));
+        RestAssured.given().when().get("/proxy-check").then().statusCode(200).body(equalTo("{\"message\":\"master\"}"));
 
         assertEquals(1, ProxyUpstreamTestResource.masterCount());
         assertEquals(1, ProxyUpstreamTestResource.shadowCount());
@@ -52,12 +47,8 @@ class ProxyResourceTest {
 
     @Test
     void gzipResponsesAreDecodedForComparison() {
-        String output = captureStdout(() ->
-                RestAssured.given()
-                        .when()
-                        .get("/gzip")
-                        .then()
-                        .statusCode(200));
+        String output = captureStdout(
+                () -> RestAssured.given().when().get("/gzip").then().statusCode(200));
 
         assertEquals(1, ProxyUpstreamTestResource.masterCount());
         assertEquals(1, ProxyUpstreamTestResource.shadowCount());
@@ -67,12 +58,8 @@ class ProxyResourceTest {
 
     @Test
     void largeBodiesAreReportedAsTooLarge() {
-        String output = captureStdout(() ->
-                RestAssured.given()
-                        .when()
-                        .get("/large")
-                        .then()
-                        .statusCode(200));
+        String output = captureStdout(
+                () -> RestAssured.given().when().get("/large").then().statusCode(200));
 
         assertEquals(1, ProxyUpstreamTestResource.masterCount());
         assertEquals(1, ProxyUpstreamTestResource.shadowCount());
@@ -83,7 +70,8 @@ class ProxyResourceTest {
     @Test
     void emptyBodyRedirectIsForwarded() {
         RestAssured.given()
-                .redirects().follow(false)
+                .redirects()
+                .follow(false)
                 .when()
                 .get("/redirect")
                 .then()
@@ -108,19 +96,14 @@ class ProxyResourceTest {
 
     @Test
     void timeoutsAreReported() {
-        String output = captureStdout(() ->
-                RestAssured.given()
-                        .when()
-                        .get("/slow")
-                        .then()
-                        .statusCode(504));
+        String output = captureStdout(
+                () -> RestAssured.given().when().get("/slow").then().statusCode(504));
 
         assertEquals(1, ProxyUpstreamTestResource.masterCount());
         assertEquals(1, ProxyUpstreamTestResource.shadowCount());
         assertTrue(output.contains("\"path\":\"/slow\""));
         assertTrue(output.contains("\"result\":\"TIMEOUT\""));
     }
-
 
     private String captureStdout(Runnable action) {
         PrintStream original = System.out;
