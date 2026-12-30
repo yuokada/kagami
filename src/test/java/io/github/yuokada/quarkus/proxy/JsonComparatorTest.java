@@ -1,6 +1,7 @@
 package io.github.yuokada.quarkus.proxy;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import io.github.yuokada.quarkus.proxy.model.ComparisonResult;
 import io.github.yuokada.quarkus.proxy.model.UpstreamResponse;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +19,7 @@ class JsonComparatorTest {
 
     @BeforeEach
     void setUp() {
-        objectMapper = new ObjectMapper();
+        objectMapper = new JsonMapper();
         JsonNormalizer normalizer = new JsonNormalizer();
         normalizer.objectMapper = objectMapper;
         comparator = new JsonComparator();

@@ -1,7 +1,6 @@
 package io.github.yuokada.quarkus.proxy;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.github.yuokada.quarkus.proxy.model.DiffEntry;
 import io.github.yuokada.quarkus.proxy.model.ComparisonResult;
 import io.github.yuokada.quarkus.proxy.model.UpstreamResponse;
@@ -11,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.jboss.logging.Logger;
+import tools.jackson.core.JacksonException;
 
 @ApplicationScoped
 public class DiffReporter {
@@ -54,7 +54,7 @@ public class DiffReporter {
             } else {
                 System.out.println(json);
             }
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             if (useLogger()) {
                 LOGGER.error("{\"result\":\"ERROR\",\"message\":\"failed to serialize report\"}");
             } else {

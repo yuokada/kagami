@@ -1,9 +1,8 @@
 package io.github.yuokada.quarkus.proxy;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.MissingNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.MissingNode;
 import com.jayway.jsonpath.Configuration;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
@@ -101,7 +100,7 @@ public class JsonComparator {
             JsonNode shadow,
             String path,
             ProxyConfig.Compare compareConfig,
-            List<DiffEntry> diffs) throws JsonProcessingException {
+            List<DiffEntry> diffs) {
         if (master == null || master instanceof MissingNode) {
             handleMissing(master, shadow, path, compareConfig, diffs);
             return;
@@ -131,7 +130,7 @@ public class JsonComparator {
             JsonNode shadow,
             String path,
             ProxyConfig.Compare compareConfig,
-            List<DiffEntry> diffs) throws JsonProcessingException {
+            List<DiffEntry> diffs) {
         TreeMap<String, JsonNode> masterFields = sortedFields(master);
         TreeMap<String, JsonNode> shadowFields = sortedFields(shadow);
         TreeMap<String, JsonNode> merged = new TreeMap<>(masterFields);
@@ -148,7 +147,7 @@ public class JsonComparator {
             JsonNode shadow,
             String path,
             ProxyConfig.Compare compareConfig,
-            List<DiffEntry> diffs) throws JsonProcessingException {
+            List<DiffEntry> diffs) {
         if (!compareConfig.arrayOrderSensitive()) {
             List<String> masterCanonical = toCanonicalElements(master);
             List<String> shadowCanonical = toCanonicalElements(shadow);
@@ -182,11 +181,11 @@ public class JsonComparator {
 
     private TreeMap<String, JsonNode> sortedFields(JsonNode node) {
         TreeMap<String, JsonNode> fields = new TreeMap<>();
-        node.fields().forEachRemaining(entry -> fields.put(entry.getKey(), entry.getValue()));
+        node.properties().iterator().forEachRemaining(entry -> fields.put(entry.getKey(), entry.getValue()));
         return fields;
     }
 
-    private List<String> toCanonicalElements(JsonNode node) throws JsonProcessingException {
+    private List<String> toCanonicalElements(JsonNode node) {
         List<String> canonical = new ArrayList<>();
         for (JsonNode element : node) {
             canonical.add(jsonNormalizer.canonicalString(element));
