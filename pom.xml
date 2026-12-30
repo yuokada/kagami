@@ -73,6 +73,9 @@
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
                 <version>${quarkus.platform.version}</version>
+                <configuration>
+                    <finalName>kagami</finalName>
+                </configuration>
                 <extensions>true</extensions>
                 <executions>
                     <execution>
